@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phở Ba Anh – Thực Đơn</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- CSS tách riêng (Yêu cầu đề bài) -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================================================
+     NAVBAR
+     Kỹ thuật: position sticky, flexbox, backdrop-filter
+     =================================================== -->
+<nav class="navbar">
+  <a href="#" class="navbar__logo">Phở <span>Ba Anh</span></a>
+
+  <ul class="navbar__links">
+    <li><a href="#menu" class="active">Thực Đơn</a></li>
+    <li><a href="#combo">Combo</a></li>
+    <li><a href="#" id="openAdmin">Quản Lý (Admin)</a></li>
+  </ul>
+
+  <div class="navbar__actions">
+    <div class="cart-badge-wrap">
+      <!-- Nút mở giỏ hàng -->
+      <button class="btn btn-outline btn-sm" id="openCart">
+        🛒 Giỏ hàng
+      </button>
+      <!-- Badge số lượng - hiển thị động bằng JS -->
+      <span class="cart-badge hidden" id="cartBadge">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================================================
+     HERO SECTION
+     Kỹ thuật: CSS background-image, keyframe animation
+     =================================================== -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__content">
+    <span class="hero__label">✦ Nhà hàng truyền thống Việt Nam</span>
+    <h1 class="hero__title">
+      Hương vị <em>đậm đà</em><br />từ thế kỷ trước
+    </h1>
+    <p class="hero__sub">Chúng tôi giữ gìn công thức gia truyền qua 4 thế hệ – mỗi tô phở là một câu chuyện.</p>
+    <div class="flex gap-1" style="justify-content:center; flex-wrap:wrap;">
+      <a href="#menu" class="btn btn-primary">Xem thực đơn</a>
+      <a href="#combo" class="btn btn-outline">Xem combo tiết kiệm</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================
+     LAYOUT CHÍNH: Sidebar + Content (CSS Grid)
+     =================================================== -->
+<div class="layout">
+
+  <!-- === SIDEBAR: DANH MỤC LỌC === -->
+  <aside class="sidebar">
+    <p class="sidebar__title">Danh mục</p>
+
+    <!-- Search (Yêu cầu: xử lý sự kiện input) -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Tìm món ăn..." />
+    </div>
+
+    <ul class="category-list" id="categoryList">
+      <li>
+        <button class="active" data-cat="all">
+          <span class="cat-icon">🍽️</span> Tất cả
+          <span class="cat-count" id="cnt-all">0</span>
+        </button>
+      </li>
+      <li>
+        <button data-cat="pho">
+          <span class="cat-icon">🍜</span> Phở
+          <span class="cat-count" id="cnt-pho">0</span>
+        </button>
+      </li>
+      <li>
+        <button data-cat="bun">
+          <span class="cat-icon">🥢</span> Bún & Cháo
+          <span class="cat-count" id="cnt-bun">0</span>
+        </button>
+      </li>
+      <li>
+        <button data-cat="cuon">
+          <span class="cat-icon">🌯</span> Cuốn & Nem
+          <span class="cat-count" id="cnt-cuon">0</span>
+        </button>
+      </li>
+      <li>
+        <button data-cat="nuoc">
+          <span class="cat-icon">🧃</span> Đồ uống
+          <span class="cat-count" id="cnt-nuoc">0</span>
+        </button>
+      </li>
+      <li>
+        <button data-cat="trang-mieng">
+          <span class="cat-icon">🍮</span> Tráng miệng
+          <span class="cat-count" id="cnt-trang-mieng">0</span>
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- === MAIN CONTENT === -->
+  <main>
+
+    <!-- MENU SECTION -->
+    <section id="menu">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Thực Đơn</h2>
+          <p class="section-subtitle" id="menuSubtitle">Hiển thị tất cả món ăn</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="openAddModal">+ Thêm món</button>
+      </div>
+
+      <!-- Grid card món ăn - được render bằng JS -->
+      <div class="menu-grid" id="menuGrid">
+        <!-- Skeleton loading placeholder -->
+        <div class="card skeleton" style="height:280px;border:none;"></div>
+        <div class="card skeleton" style="height:280px;border:none;"></div>
+        <div class="card skeleton" style="height:280px;border:none;"></div>
+        <div class="card skeleton" style="height:280px;border:none;"></div>
+      </div>
+    </section>
+
+    <!-- COMBO SECTION -->
+    <section id="combo">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Combo Tiết Kiệm</h2>
+          <p class="section-subtitle">Tiết kiệm hơn khi gọi theo combo</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="openAddCombo">+ Thêm combo</button>
+      </div>
+      <div class="combo-grid" id="comboGrid"></div>
+    </section>
+
+  </main>
+</div><!-- end .layout -->
+
+<!-- ===================================================
+     FOOTER
+     =================================================== -->
+<footer class="footer">
+  <p>© 2025 Phở Gia Nguyên • Được xây dựng bởi <span>SV Khoa CNTT</span></p>
+  <p class="mt-1 text-muted">Kỹ thuật: Vanilla JS · JSON · Fetch API · CSS Grid · Flexbox · DOM Manipulation</p>
+</footer>
+
+<!-- ===================================================
+     MODAL THÊM / SỬA MÓN ĂN
+     Kỹ thuật: CSS Modal, Form Validation, DOM Manipulation
+     =================================================== -->
+<div class="modal-backdrop" id="foodModal">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title" id="modalTitle">Thêm món mới</h3>
+      <button class="modal__close" id="closeModal">✕</button>
+    </div>
+    <div class="modal__body">
+
+      <!-- Hidden ID để biết đang edit hay thêm mới -->
+      <input type="hidden" id="editId" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <!-- Form Validation: required field -->
+          <label class="form-label">Tên món <span class="required">*</span></label>
+          <input type="text" id="f-name" class="form-control" placeholder="VD: Phở bò tái" />
+          <span class="form-error">Vui lòng nhập tên món</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Danh mục <span class="required">*</span></label>
+          <select id="f-cat" class="form-control">
+            <option value="">— Chọn danh mục —</option>
+            <option value="pho">Phở</option>
+            <option value="bun">Bún & Cháo</option>
+            <option value="cuon">Cuốn & Nem</option>
+            <option value="nuoc">Đồ uống</option>
+            <option value="trang-mieng">Tráng miệng</option>
+          </select>
+          <span class="form-error">Vui lòng chọn danh mục</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Giá (VNĐ) <span class="required">*</span></label>
+          <!-- Validation: số > 0 -->
+          <input type="number" id="f-price" class="form-control" placeholder="75000" min="1000" />
+          <span class="form-error">Giá phải lớn hơn 0</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giá gốc (nếu giảm giá)</label>
+          <input type="number" id="f-oldprice" class="form-control" placeholder="90000" min="0" />
+          <p class="form-hint">Để trống nếu không có giảm giá</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mô tả ngắn</label>
+        <textarea id="f-desc" class="form-control" rows="2" placeholder="Mô tả nguyên liệu, hương vị..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">URL ảnh <span class="required">*</span></label>
+          <input type="url" id="f-img" class="form-control" placeholder="https://..." />
+          <span class="form-error">URL ảnh không hợp lệ</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nhãn / Badge</label>
+          <select id="f-badge" class="form-control">
+            <option value="">Không có</option>
+            <option value="hot">🔥 HOT</option>
+            <option value="new">✨ NEW</option>
+            <option value="sale">💸 SALE</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-outline" id="cancelModal">Hủy</button>
+      <button class="btn btn-primary" id="saveFood">💾 Lưu món ăn</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THÊM COMBO -->
+<div class="modal-backdrop" id="comboModal">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title">Thêm combo mới</h3>
+      <button class="modal__close" id="closeComboModal">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="form-group">
+        <label class="form-label">Tên combo <span class="required">*</span></label>
+        <input type="text" id="c-name" class="form-control" placeholder="VD: Combo Gia Đình" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mô tả các món trong combo</label>
+        <input type="text" id="c-items" class="form-control" placeholder="VD: 2 Phở bò + 2 Nem cuốn + 2 Trà đá" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Giá combo <span class="required">*</span></label>
+          <input type="number" id="c-price" class="form-control" placeholder="150000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tiết kiệm được</label>
+          <input type="text" id="c-save" class="form-control" placeholder="VD: 30.000đ" />
+        </div>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-outline" id="cancelComboModal">Hủy</button>
+      <button class="btn btn-primary" id="saveCombo">💾 Lưu combo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     MODAL MẬT KHẨU ADMIN (MỚI THÊM)
+     Kỹ thuật: Form Validation, kiểm tra mật khẩu bằng JS
+     =================================================== -->
+<div class="modal-backdrop" id="adminPasswordModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal__header">
+      <h3 class="modal__title">🔒 Xác thực Admin</h3>
+      <button class="modal__close" id="closeAdminPassword">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="form-group">
+        <label class="form-label">Nhập mật khẩu quản trị <span class="required">*</span></label>
+        <input type="password" id="adminPasswordInput" class="form-control" placeholder="••••" autocomplete="off" />
+        <span class="form-error" id="adminPasswordError" style="display:none;">Sai mật khẩu, vui lòng thử lại!</span>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-outline" id="cancelAdminPassword">Hủy</button>
+      <button class="btn btn-primary" id="submitAdminPassword">🔓 Đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     ADMIN PANEL MODAL (Bảng quản lý)
+     Kỹ thuật: Tab switching, DOM Table render
+     =================================================== -->
+<div class="modal-backdrop" id="adminModal" style="align-items:flex-start;padding-top:2rem;">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal__header">
+      <h3 class="modal__title">🛠️ Bảng Quản Trị Admin</h3>
+      <button class="modal__close" id="closeAdmin">✕</button>
+    </div>
+    <div class="modal__body">
+
+      <!-- Admin Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-panel="foods">Quản lý món ăn</button>
+        <button class="admin-tab" data-panel="combos">Quản lý combo</button>
+        <button class="admin-tab" data-panel="tips">📚 Gợi ý kỹ thuật</button>
+      </div>
+
+      <!-- Panel: Danh sách món ăn -->
+      <div id="panel-foods">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+          <button class="btn btn-primary btn-sm" id="adminAddFood">+ Thêm món mới</button>
+        </div>
+        <div class="table-wrap">
+          <table id="adminTable">
+            <thead>
+              <tr>
+                <th>Ảnh</th>
+                <th>Tên món</th>
+                <th>Danh mục</th>
+                <th>Giá</th>
+                <th>Nhãn</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel: Danh sách combo -->
+      <div id="panel-combos" class="hidden">
+        <div class="table-wrap">
+          <table id="comboTable">
+            <thead>
+              <tr>
+                <th>Tên combo</th>
+                <th>Các món</th>
+                <th>Giá</th>
+                <th>Tiết kiệm</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="comboTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel: Gợi ý kỹ thuật chi tiết -->
+      <div id="panel-tips" class="hidden">
+        <div style="display:grid;gap:.75rem;">
+          <div class="tip-item">
+            <strong style="color:var(--text)">1. JavaScript thuần – DOM Manipulation</strong><br/>
+            Dùng <code>getElementById()</code>, <code>querySelectorAll()</code> để chọn phần tử. Render card bằng <code>innerHTML</code>. Lắng nghe sự kiện với <code>addEventListener('click', handler)</code>.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">2. JSON & Fetch API (Bất đồng bộ)</strong><br/>
+            Dữ liệu lưu trong biến JS (giả lập <code>MockAPI.io</code>). Dùng <code>fetch(url).then(res=&gt;res.json()).then(data=&gt;{...})</code> để GET/POST. Hiển thị spinner khi đang tải.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">3. Form Validation – JavaScript</strong><br/>
+            Kiểm tra <code>required fields</code> trước khi submit. Validate giá &gt; 0, URL ảnh hợp lệ (<code>/^https?:\/\//</code>). Hiển thị thông báo lỗi inline bên dưới từng trường. Dùng class <code>.error</code> để toggle trạng thái lỗi.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">4. jQuery – Selector & AJAX</strong><br/>
+            Có thể dùng <code>$('#menuGrid').empty()</code> để xóa grid, <code>$(elem).fadeIn()</code> / <code>slideDown()</code> cho hiệu ứng. <code>$.ajax()</code> hoặc <code>$.get()</code> để gọi API.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">5. Bootstrap 5 – Grid & Components</strong><br/>
+            Trang này dùng CSS thuần nhưng có thể tích hợp Bootstrap: dùng <code>container row col-md-4</code> cho grid card. Dùng <code>Modal</code>, <code>Toast</code>, <code>Badge</code> có sẵn.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">6. MockAPI.io – REST API giả lập</strong><br/>
+            Tạo resource <code>/products</code> với schema: <code>id, name, price, image, category, description</code>. Dùng GET để lấy danh sách, POST để thêm, PUT để sửa, DELETE để xóa theo id.
+          </div>
+          <div class="tip-item">
+            <strong style="color:var(--text)">7. Deploy Vercel</strong><br/>
+            Đẩy code lên GitHub (repository public). Vào <code>vercel.com</code> → Import project từ GitHub → Deploy. Nhận link <code>*.vercel.app</code> hoạt động ngay.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     GIỎ HÀNG SLIDE-IN PANEL
+     Kỹ thuật: CSS transform translateX, overflow-y scroll
+     =================================================== -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-panel__header">
+    <h3 style="font-family:var(--font-display)">🛒 Giỏ hàng</h3>
+    <button class="modal__close" id="closeCart">✕</button>
+  </div>
+  <div class="cart-panel__body" id="cartBody">
+    <div class="cart-empty">Giỏ hàng trống<br/>Hãy chọn món bạn yêu thích!</div>
+  </div>
+  <div class="cart-panel__footer">
+    <div class="cart-total">
+      <span class="cart-total__label">Tổng cộng:</span>
+      <span class="cart-total__price" id="cartTotal">0₫</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%" id="checkoutBtn">Đặt hàng ngay →</button>
+  </div>
+</div>
+
+<!-- ===================================================
+     TOAST NOTIFICATION CONTAINER
+     =================================================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===================================================
+     NÚT GỢI Ý KỸ THUẬT (floating button)
+     =================================================== -->
+<div class="tech-tips">
+  <button class="tech-tips__toggle" id="tipsToggle" title="Gợi ý kỹ thuật">💡</button>
+  <div class="tech-tips__panel" id="tipsPanel">
+    <h4>💡 Kỹ thuật được dùng trong trang này</h4>
+    <div class="tip-item">📌 <code>CSS Grid</code> cho layout sidebar + content</div>
+    <div class="tip-item">📌 <code>CSS Flexbox</code> cho navbar, card footer</div>
+    <div class="tip-item">📌 <code>position sticky</code> cho navbar và sidebar</div>
+    <div class="tip-item">📌 <code>keyframe animation</code> cho hero, modal, toast</div>
+    <div class="tip-item">📌 <code>addEventListener</code> cho filter, search, form</div>
+    <div class="tip-item">📌 <code>Form Validation</code> inline error bằng JS thuần</div>
+    <div class="tip-item">📌 <code>DOM Manipulation</code>: innerHTML, classList, createElement</div>
+  </div>
+</div>
+
+<!-- ===================================================
+     JAVASCRIPT THUẦN (Vanilla JS)
+     Kỹ thuật: Module pattern, Event delegation, Closure
+     =================================================== -->
+<script>
+/* =====================================================
+   DỮ LIỆU MẪU (Giả lập MockAPI.io)
+   Trong dự án thực: fetch('https://...mockapi.io/products')
+   ===================================================== */
+let menuData = [
+  { id: 1, name: "Phở Bò Tái Chín", cat: "pho", price: 75000, oldPrice: null, desc: "Bánh phở mềm mịn, nước dùng hầm xương 12 tiếng, thịt bò tươi ngon.", img: "pho bo tai chin.jpg", badge: "hot", stars: 5, favored: false },
+  { id: 2, name: "Phở Gà Ta", cat: "pho", price: 65000, oldPrice: 75000, desc: "Gà ta thả vườn, nước dùng ngọt thanh, thơm mùi gừng.", img: "pho ga ta .jpg", badge: "sale", stars: 4, favored: false },
+  { id: 3, name: "Phở Bò Viên", cat: "pho", price: 70000, oldPrice: null, desc: "Bò viên tự làm, giòn dai, kết hợp nước dùng đậm đà.", img: "pho ba vien .jpg", badge: "new", stars: 4, favored: false },
+  { id: 4, name: "Bún Bò Huế", cat: "bun", price: 60000, oldPrice: null, desc: "Đặc sản miền Trung, cay nồng với sả và mắm ruốc.", img: "bun bo hue .jpg", badge: "hot", stars: 5, favored: false },
+  { id: 5, name: "Cháo Gà Đặc Biệt", cat: "bun", price: 55000, oldPrice: null, desc: "Cháo nấu từ gạo tám thơm, gà ta bỏ xương.", img: "cháo ga .jpg", badge: null, stars: 4, favored: false },
+  { id: 6, name: "Nem Cuốn Tôm Thịt", cat: "cuon", price: 45000, oldPrice: null, desc: "4 cuốn/phần, tôm tươi thịt heo, bún tươi, rau sống.", img: "nem cuon tôm thi.jpg", badge: "new", stars: 4, favored: false },
+  { id: 7, name: "Chả Giò Hải Sản", cat: "cuon", price: 50000, oldPrice: 60000, desc: "Nhân tôm cua mực, chiên vàng giòn, chấm mắm pha.", img: "cha gio.jpg", badge: "sale", stars: 5, favored: false },
+  { id: 8, name: "Trà Đá Chanh Sả", cat: "nuoc", price: 25000, oldPrice: null, desc: "Giải khát tự nhiên với chanh tươi và sả thơm.", img: "tra da chanh xa.jpg", badge: null, stars: 4, favored: false },
+  { id: 9, name: "Sinh Tố Bơ Sữa", cat: "nuoc", price: 35000, oldPrice: null, desc: "Bơ chín mềm, béo ngậy, kết hợp sữa đặc.", img: "sinh to bo sua.jpg", badge: "hot", stars: 5, favored: false },
+  { id: 10, name: "Chè Ba Màu", cat: "trang-mieng", price: 30000, oldPrice: null, desc: "Đậu xanh, đậu đỏ, thạch dừa, nước cốt dừa béo.", img: "che ba mau.jpg", badge: "new", stars: 4, favored: false },
+  { id: 11, name: "Bánh Flan Caramel", cat: "trang-mieng", price: 28000, oldPrice: null, desc: "Mịn màng, thơm vani, đắng nhẹ caramel.", img: "Bánh Flan Caramel.jpg", badge: null, stars: 5, favored: false },
+  { id: 12, name: "Bún Riêu Cua", cat: "bun", price: 65000, oldPrice: null, desc: "Cua đồng đánh riêu, cà chua, mắm tôm đặc trưng.", img: "bun rieu cua.jpg", badge: null, stars: 4, favored: false },
+];
+
+let comboData = [
+  { id: 1, name: "Combo Đôi Lứa", items: "2 Phở bò + 2 Trà đá chanh sả", price: 160000, save: "30.000đ", imgs: ["pho bo tai chin.jpg","pho bo tai chin.jpg","tra da chanh xa.jpg","tra da chanh xa.jpg"] },
+  { id: 2, name: "Combo Gia Đình", items: "4 Phở gà + 4 Nem cuốn + 4 Trà đá", price: 340000, save: "60.000đ", imgs: ["pho ga ta .jpg","nem cuon tôm thi.jpg","tra da chanh xa.jpg","pho ga ta .jpg"] },
+  { id: 3, name: "Combo Văn Phòng", items: "1 Bún bò + 1 Sinh tố bơ + 1 Bánh flan", price: 105000, save: "15.000đ", imgs: ["bun bo hue .jpg","sinh to bo sua.jpg","Bánh Flan Caramel.jpg"] },
+];
+
+/* Giỏ hàng: mảng lưu { id, name, price, img, qty } */
+let cart = [];
+let currentCat = 'all';
+let nextId = 20;
+
+/* Mật khẩu Admin (MỚI THÊM) */
+const ADMIN_PASSWORD = '1234';
+
+/* =====================================================
+   HELPER FUNCTIONS
+   ===================================================== */
+// Format tiền VNĐ (Intl API)
+const formatPrice = n => new Intl.NumberFormat('vi-VN').format(n) + '₫';
+
+// Lấy tên danh mục dạng text
+const catLabel = { pho: 'Phở', bun: 'Bún & Cháo', cuon: 'Cuốn & Nem', nuoc: 'Đồ uống', 'trang-mieng': 'Tráng miệng' };
+
+// Hiện toast notification
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = (type === 'success' ? '✅' : '❌') + ' ' + msg;
+  document.getElementById('toastContainer').appendChild(t);
+  // Xóa toast sau 3 giây
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* =====================================================
+   RENDER CARD MÓN ĂN
+   Kỹ thuật: Template string HTML, innerHTML
+   ===================================================== */
+function renderCard(item) {
+  const badgeMap = { hot: 'badge-hot', new: 'badge-new', sale: 'badge-sale' };
+  const badgeText = { hot: '🔥 HOT', new: '✨ MỚI', sale: '💸 SALE' };
+  const stars = '⭐'.repeat(item.stars || 4) + '☆'.repeat(5 - (item.stars || 4));
+
+  return `
+    <div class="card" data-id="${item.id}">
+      <div class="card__img-wrap">
+        <img class="card__img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x240/26211c/9e8e7e?text=No+Image'" />
+        ${item.badge ? `<span class="card__badge ${badgeMap[item.badge]}">${badgeText[item.badge]}</span>` : ''}
+        <button class="card__fav ${item.favored ? 'active' : ''}" data-fav="${item.id}">${item.favored ? '❤️' : '🤍'}</button>
+      </div>
+      <div class="card__body">
+        <p class="card__cat">${catLabel[item.cat] || item.cat}</p>
+        <h3 class="card__name">${item.name}</h3>
+        <p class="card__desc">${item.desc}</p>
+        <div class="card__footer">
+          <div>
+            <div class="card__price">
+              ${item.oldPrice ? `<span class="old-price">${formatPrice(item.oldPrice)}</span>` : ''}
+              ${formatPrice(item.price)}
+            </div>
+            <div class="card__stars">${stars}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" data-edit="${item.id}">✏️</button>
+            <button class="btn-add" data-add="${item.id}" title="Thêm vào giỏ">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================
+   RENDER MENU GRID
+   Kỹ thuật: Array.filter(), Array.map(), join('')
+   ===================================================== */
+function renderMenu(cat = 'all', search = '') {
+  // Lọc theo danh mục
+  let filtered = cat === 'all' ? menuData : menuData.filter(i => i.cat === cat);
+  // Lọc theo từ khóa tìm kiếm (toLowerCase để không phân biệt hoa thường)
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+  }
+
+  const grid = document.getElementById('menuGrid');
+  const subtitle = document.getElementById('menuSubtitle');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem;">Không tìm thấy món ăn phù hợp 😔</div>`;
+  } else {
+    // map → tạo HTML string cho mỗi item, join để ghép lại
+    grid.innerHTML = filtered.map(renderCard).join('');
+  }
+
+  subtitle.textContent = `Hiển thị ${filtered.length} / ${menuData.length} món`;
+  updateCategoryCounts();
+}
+
+/* Cập nhật số lượng trong sidebar */
+function updateCategoryCounts() {
+  document.getElementById('cnt-all').textContent = menuData.length;
+  ['pho','bun','cuon','nuoc','trang-mieng'].forEach(c => {
+    const el = document.getElementById('cnt-' + c);
+    if (el) el.textContent = menuData.filter(i => i.cat === c).length;
+  });
+}
+
+/* =====================================================
+   RENDER COMBO
+   ===================================================== */
+function renderCombos() {
+  document.getElementById('comboGrid').innerHTML = comboData.map(c => `
+    <div class="combo-card" data-cid="${c.id}">
+      <div class="combo-card__imgs">
+        ${c.imgs.map(u => `<img src="${u}" alt="" />`).join('')}
+      </div>
+      <div class="combo-card__info">
+        <p class="combo-card__label">🎁 Combo</p>
+        <h4 class="combo-card__name">${c.name}</h4>
+        <p class="combo-card__items">${c.items}</p>
+        <div class="combo-card__price-wrap">
+          <span class="combo-price">${formatPrice(c.price)}</span>
+          <span class="combo-save">Tiết kiệm ${c.save}</span>
+        </div>
+        <button class="btn btn-primary btn-sm mt-1" data-addcombo="${c.id}">+ Chọn combo</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =====================================================
+   LỌC DANH MỤC (Sidebar)
+   Kỹ thuật: Event delegation – gắn 1 listener lên cha
+   =================================================== */
+document.getElementById('categoryList').addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+
+  // Xóa active khỏi tất cả, thêm vào btn được click
+  this.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  currentCat = btn.dataset.cat;
+  renderMenu(currentCat, document.getElementById('searchInput').value);
+});
+
+/* =====================================================
+   TÌM KIẾM (Search)
+   Kỹ thuật: input event listener, real-time filter
+   ===================================================== */
+document.getElementById('searchInput').addEventListener('input', function() {
+  renderMenu(currentCat, this.value);
+});
+
+/* =====================================================
+   CLICK TRÊN MENU GRID (Event Delegation)
+   Xử lý: Yêu thích, Thêm giỏ, Sửa món
+   ===================================================== */
+document.getElementById('menuGrid').addEventListener('click', function(e) {
+  // Nút yêu thích
+  const favBtn = e.target.closest('[data-fav]');
+  if (favBtn) {
+    const id = +favBtn.dataset.fav;
+    const item = menuData.find(i => i.id === id);
+    if (item) {
+      item.favored = !item.favored;
+      favBtn.textContent = item.favored ? '❤️' : '🤍';
+      favBtn.classList.toggle('active', item.favored);
+      showToast(item.favored ? 'Đã thêm vào yêu thích!' : 'Đã xóa khỏi yêu thích', item.favored ? 'success' : 'error');
+    }
+    return;
+  }
+
+  // Nút thêm vào giỏ
+  const addBtn = e.target.closest('[data-add]');
+  if (addBtn) {
+    const id = +addBtn.dataset.add;
+    addToCart(id);
+    // Hiệu ứng nút
+    addBtn.textContent = '✓';
+    addBtn.style.background = 'var(--success)';
+    setTimeout(() => { addBtn.textContent = '+'; addBtn.style.background = ''; }, 800);
+    return;
+  }
+
+  // Nút sửa món
+  const editBtn = e.target.closest('[data-edit]');
+  if (editBtn) {
+    openEditModal(+editBtn.dataset.edit);
+  }
+});
+
+/* =====================================================
+   GIỎ HÀNG
+   Kỹ thuật: Array find, localStorage (tùy chọn mở rộng)
+   ===================================================== */
+function addToCart(id) {
+  const item = menuData.find(i => i.id === id);
+  if (!item) return;
+
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ id: item.id, name: item.name, price: item.price, img: item.img, qty: 1 });
+  }
+
+  updateCartUI();
+  showToast(`Đã thêm "${item.name}" vào giỏ!`);
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+
+  // Update badge
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
+
+  // Update total
+  document.getElementById('cartTotal').textContent = formatPrice(total);
+
+  // Render cart items
+  const body = document.getElementById('cartBody');
+  if (cart.length === 0) {
+    body.innerHTML = '<div class="cart-empty">Giỏ hàng trống<br/>Hãy chọn món bạn yêu thích!</div>';
+    return;
+  }
+
+  body.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <img src="${c.img}" alt="${c.name}" onerror="this.src='https://via.placeholder.com/56x56/26211c/9e8e7e?text=?'" />
+      <div style="flex:1">
+        <div class="cart-item__name">${c.name}</div>
+        <div class="qty-control">
+          <button class="qty-btn" data-qminus="${c.id}">−</button>
+          <span class="qty-display">${c.qty}</span>
+          <button class="qty-btn" data-qplus="${c.id}">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="cart-item__price">${formatPrice(c.price * c.qty)}</div>
+        <button class="btn btn-danger btn-sm mt-1" data-remove="${c.id}">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Xử lý nút trong giỏ hàng (Event Delegation)
+document.getElementById('cartBody').addEventListener('click', function(e) {
+  const rm = e.target.closest('[data-remove]');
+  if (rm) {
+    cart = cart.filter(c => c.id !== +rm.dataset.remove);
+    updateCartUI();
+    return;
+  }
+  const plus = e.target.closest('[data-qplus]');
+  if (plus) { const c = cart.find(i => i.id === +plus.dataset.qplus); if (c) c.qty++; updateCartUI(); return; }
+  const minus = e.target.closest('[data-qminus]');
+  if (minus) {
+    const c = cart.find(i => i.id === +minus.dataset.qminus);
+    if (c) { c.qty > 1 ? c.qty-- : cart.splice(cart.indexOf(c), 1); }
+    updateCartUI();
+  }
+});
+
+// Mở/đóng giỏ hàng
+document.getElementById('openCart').addEventListener('click', () => {
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+});
+document.getElementById('closeCart').addEventListener('click', closeCart);
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+function closeCart() {
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+// Đặt hàng
+document.getElementById('checkoutBtn').addEventListener('click', () => {
+  if (cart.length === 0) { showToast('Giỏ hàng đang trống!', 'error'); return; }
+  showToast(`Đặt hàng thành công! Tổng: ${formatPrice(cart.reduce((s,c)=>s+c.price*c.qty,0))}`);
+  cart = [];
+  updateCartUI();
+  closeCart();
+});
+
+// Thêm combo vào giỏ
+document.getElementById('comboGrid').addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-addcombo]');
+  if (btn) {
+    const combo = comboData.find(c => c.id === +btn.dataset.addcombo);
+    if (combo) {
+      cart.push({ id: 'combo-' + combo.id, name: combo.name, price: combo.price, img: combo.imgs[0], qty: 1 });
+      updateCartUI();
+      showToast(`Đã thêm "${combo.name}" vào giỏ!`);
+    }
+  }
+});
+
+/* =====================================================
+   FORM VALIDATION – THÊM / SỬA MÓN ĂN
+   Kỹ thuật: Kiểm tra required, validate URL, số > 0
+   ===================================================== */
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Thêm món mới';
+  document.getElementById('editId').value = '';
+  // Reset form
+  ['f-name','f-cat','f-price','f-oldprice','f-desc','f-img','f-badge'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).classList.remove('error');
+  });
+  document.getElementById('foodModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const item = menuData.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = 'Sửa món: ' + item.name;
+  document.getElementById('editId').value = id;
+  document.getElementById('f-name').value = item.name;
+  document.getElementById('f-cat').value = item.cat;
+  document.getElementById('f-price').value = item.price;
+  document.getElementById('f-oldprice').value = item.oldPrice || '';
+  document.getElementById('f-desc').value = item.desc;
+  document.getElementById('f-img').value = item.img;
+  document.getElementById('f-badge').value = item.badge || '';
+  document.getElementById('foodModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('foodModal').classList.remove('open'); }
+
+document.getElementById('openAddModal').addEventListener('click', openAddModal);
+document.getElementById('adminAddFood').addEventListener('click', () => { closeAdminModal(); openAddModal(); });
+document.getElementById('closeModal').addEventListener('click', closeModal);
+document.getElementById('cancelModal').addEventListener('click', closeModal);
+
+// Lưu món ăn (Validate trước khi lưu)
+document.getElementById('saveFood').addEventListener('click', function() {
+  const name     = document.getElementById('f-name');
+  const cat      = document.getElementById('f-cat');
+  const price    = document.getElementById('f-price');
+  const img      = document.getElementById('f-img');
+  let valid = true;
+
+  // Kiểm tra tên
+  if (!name.value.trim()) { name.classList.add('error'); valid = false; } else name.classList.remove('error');
+  // Kiểm tra danh mục
+  if (!cat.value) { cat.classList.add('error'); valid = false; } else cat.classList.remove('error');
+  // Kiểm tra giá > 0
+  if (!price.value || +price.value <= 0) { price.classList.add('error'); valid = false; } else price.classList.remove('error');
+  // Kiểm tra URL ảnh hợp lệ
+  const urlPattern = /^https?:\/\/.+/;
+  if (!img.value || !urlPattern.test(img.value)) { img.classList.add('error'); valid = false; } else img.classList.remove('error');
+
+  if (!valid) { showToast('Vui lòng kiểm tra lại thông tin!', 'error'); return; }
+
+  const editId = document.getElementById('editId').value;
+  const newItem = {
+    id:       editId ? +editId : ++nextId,
+    name:     name.value.trim(),
+    cat:      cat.value,
+    price:    +price.value,
+    oldPrice: +document.getElementById('f-oldprice').value || null,
+    desc:     document.getElementById('f-desc').value.trim() || 'Món ăn ngon.',
+    img:      img.value.trim(),
+    badge:    document.getElementById('f-badge').value || null,
+    stars:    4,
+    favored:  false,
+  };
+
+  if (editId) {
+    // Sửa: tìm và thay thế
+    const idx = menuData.findIndex(i => i.id === +editId);
+    if (idx > -1) { menuData[idx] = newItem; showToast('Đã cập nhật món ăn!'); }
+  } else {
+    // Thêm mới
+    menuData.push(newItem);
+    showToast('Đã thêm món mới thành công!');
+  }
+
+  closeModal();
+  renderMenu(currentCat, document.getElementById('searchInput').value);
+  renderAdminTable();
+});
+
+/* =====================================================
+   XÁC THỰC MẬT KHẨU ADMIN (MỚI THÊM)
+   Kỹ thuật: kiểm tra chuỗi mật khẩu, xử lý sự kiện Enter
+   ===================================================== */
+function openAdminPasswordModal() {
+  document.getElementById('adminPasswordInput').value = '';
+  document.getElementById('adminPasswordError').style.display = 'none';
+  document.getElementById('adminPasswordInput').classList.remove('error');
+  document.getElementById('adminPasswordModal').classList.add('open');
+  // Focus vào ô nhập để gõ ngay
+  setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+}
+
+function closeAdminPasswordModal() {
+  document.getElementById('adminPasswordModal').classList.remove('open');
+}
+
+function checkAdminPassword() {
+  const input = document.getElementById('adminPasswordInput');
+  const errorEl = document.getElementById('adminPasswordError');
+
+  if (input.value === ADMIN_PASSWORD) {
+    // Đúng mật khẩu → đóng modal mật khẩu, mở bảng admin
+    closeAdminPasswordModal();
+    openAdminModal();
+    showToast('Đăng nhập Admin thành công!');
+  } else {
+    // Sai mật khẩu → hiện lỗi
+    input.classList.add('error');
+    errorEl.style.display = 'block';
+    showToast('Sai mật khẩu!', 'error');
+    input.value = '';
+    input.focus();
+  }
+}
+
+// Mở modal mật khẩu khi bấm "Quản Lý (Admin)" thay vì mở thẳng bảng admin
+document.getElementById('openAdmin').addEventListener('click', function(e) {
+  e.preventDefault();
+  openAdminPasswordModal();
+});
+
+document.getElementById('closeAdminPassword').addEventListener('click', closeAdminPasswordModal);
+document.getElementById('cancelAdminPassword').addEventListener('click', closeAdminPasswordModal);
+document.getElementById('submitAdminPassword').addEventListener('click', checkAdminPassword);
+
+// Cho phép nhấn Enter để xác nhận mật khẩu
+document.getElementById('adminPasswordInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkAdminPassword();
+});
+
+/* =====================================================
+   ADMIN PANEL
+   ===================================================== */
+function openAdminModal() { document.getElementById('adminModal').classList.add('open'); renderAdminTable(); renderComboTable(); }
+function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
+
+document.getElementById('closeAdmin').addEventListener('click', closeAdminModal);
+
+// Admin Tabs
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    ['panel-foods','panel-combos','panel-tips'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('panel-' + this.dataset.panel).classList.remove('hidden');
+  });
+});
+
+function renderAdminTable() {
+  document.getElementById('adminTbody').innerHTML = menuData.map(item => `
+    <tr>
+      <td><img class="td-img" src="${item.img}" alt="" onerror="this.src='https://via.placeholder.com/44x44/26211c/9e8e7e?text=?'" /></td>
+      <td class="td-name">${item.name}</td>
+      <td>${catLabel[item.cat] || item.cat}</td>
+      <td class="td-price">${formatPrice(item.price)}</td>
+      <td>${item.badge ? `<span class="status-badge status-active">${item.badge.toUpperCase()}</span>` : '<span class="status-badge status-inactive">Không</span>'}</td>
+      <td style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="openEditModal(${item.id});closeAdminModal();">✏️ Sửa</button>
+        <button class="btn btn-danger btn-sm" data-del="${item.id}">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // Xóa món
+  document.getElementById('adminTbody').querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (confirm('Xóa món này?')) {
+        menuData = menuData.filter(i => i.id !== +this.dataset.del);
+        renderMenu(currentCat, document.getElementById('searchInput').value);
+        renderAdminTable();
+        showToast('Đã xóa món ăn!', 'error');
+      }
+    });
+  });
+}
+
+function renderComboTable() {
+  document.getElementById('comboTbody').innerHTML = comboData.map(c => `
+    <tr>
+      <td class="td-name">${c.name}</td>
+      <td style="color:var(--muted);font-size:.82rem;">${c.items}</td>
+      <td class="td-price">${formatPrice(c.price)}</td>
+      <td><span class="status-badge status-active">${c.save}</span></td>
+      <td><button class="btn btn-danger btn-sm" data-delcombo="${c.id}">🗑️</button></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('comboTbody').querySelectorAll('[data-delcombo]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (confirm('Xóa combo này?')) {
+        comboData = comboData.filter(c => c.id !== +this.dataset.delcombo);
+        renderCombos();
+        renderComboTable();
+        showToast('Đã xóa combo!', 'error');
+      }
+    });
+  });
+}
+
+/* =====================================================
+   THÊM COMBO
+   ===================================================== */
+document.getElementById('openAddCombo').addEventListener('click', () => document.getElementById('comboModal').classList.add('open'));
+document.getElementById('closeComboModal').addEventListener('click', () => document.getElementById('comboModal').classList.remove('open'));
+document.getElementById('cancelComboModal').addEventListener('click', () => document.getElementById('comboModal').classList.remove('open'));
+
+document.getElementById('saveCombo').addEventListener('click', function() {
+  const name  = document.getElementById('c-name').value.trim();
+  const items = document.getElementById('c-items').value.trim();
+  const price = +document.getElementById('c-price').value;
+  const save  = document.getElementById('c-save').value.trim();
+
+  if (!name || !price) { showToast('Vui lòng nhập đầy đủ thông tin combo!', 'error'); return; }
+
+  const newCombo = {
+    id: comboData.length + 10,
+    name, items: items || 'Xem chi tiết tại quầy',
+    price, save: save || 'Tiết kiệm',
+    imgs: ["https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200&q=60","https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&q=60","https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=200&q=60","https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&q=60"],
+  };
+
+  comboData.push(newCombo);
+  document.getElementById('comboModal').classList.remove('open');
+  renderCombos();
+  showToast('Đã thêm combo mới!');
+  ['c-name','c-items','c-price','c-save'].forEach(id => document.getElementById(id).value = '');
+});
+
+/* =====================================================
+   NÚT GỢI Ý KỸ THUẬT
+   ===================================================== */
+document.getElementById('tipsToggle').addEventListener('click', function() {
+  document.getElementById('tipsPanel').classList.toggle('open');
+});
+
+// Đóng tips khi click ngoài
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.tech-tips')) {
+    document.getElementById('tipsPanel').classList.remove('open');
+  }
+});
+
+/* =====================================================
+   ĐÓNG MODAL KHI CLICK BACKDROP
+   ===================================================== */
+['foodModal','comboModal','adminModal','adminPasswordModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+/* =====================================================
+   KHỞI CHẠY ỨNG DỤNG
+   ===================================================== */
+renderMenu();
+renderCombos();
+updateCartUI();
+
+// Giả lập loading (Skeleton → real content)
+document.querySelectorAll('.card.skeleton').forEach(el => {
+  el.style.opacity = 0;
+  setTimeout(() => el.remove(), 600);
+});
+</script>
+
+</body>
+</html>
